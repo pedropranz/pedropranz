@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web3D — Pedro Pranzoni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --surface:   #f5f5f5;
+      --surface-2: #ebebeb;
+      --ink:       #000000;
+      --ink-2:     #666666;
+      --border:    rgba(0,0,0,.08);
+      --border-md: rgba(0,0,0,.14);
+      --ease-out:  cubic-bezier(0.22, 0.68, 0, 1);
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink);
+      font-weight: 500; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-back {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--ink-2); transition: color .2s;
+    }
+    .nav-back:hover { color: var(--ink); }
+    .nav-back svg { transition: transform .2s var(--ease-out); }
+    .nav-back:hover svg { transform: translateX(-3px); }
+
+    /* ── HAMBURGER ───────────────────────────────────────────── */
+    .hamburger {
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      gap: 5px; background: none; border: none; cursor: pointer;
+      width: 44px; height: 44px; position: relative; z-index: 210;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 1.5px; background: var(--ink);
+      transition: transform .35s var(--ease-snap), opacity .2s; transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ── OVERLAY NAV ─────────────────────────────────────────── */
+    .nav-overlay {
+      display: none; position: fixed; inset: 0; z-index: 190;
+      flex-direction: column; background: var(--bg);
+      padding: 96px 40px 48px; opacity: 0; transform: translateY(-10px);
+      transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
+      pointer-events: none; overflow-y: auto;
+    }
+    .nav-overlay.open { opacity: 1; transform: none; pointer-events: auto; }
+    .nav-overlay-links { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .nav-overlay-links li { border-bottom: 1px solid var(--border); }
+    .nav-overlay-links li:first-child { border-top: 1px solid var(--border); }
+    .nav-overlay-links a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0; font-size: clamp(1.6rem, 6vw, 2.4rem);
+      font-weight: 600; color: var(--ink); transition: color .2s; line-height: 1;
+    }
+    .nav-overlay-links a:hover { color: var(--ink-2); }
+    .nav-overlay-footer { padding-top: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .nav-overlay-footer p { font-size: 13px; color: var(--ink-2); }
+    .nav-overlay-cta {
+      display: inline-block; background: var(--ink); color: var(--bg);
+      font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600;
+      border-radius: 4px; padding: 14px 32px; transition: opacity .2s;
+    }
+    .nav-overlay-cta:hover { opacity: .75; }
+
+    /* ── PAGE HEADER ─────────────────────────────────────────── */
+    .case-header { padding: 120px 40px 80px; max-width: 900px; }
+    .case-eyebrow { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 24px; }
+    .case-title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 600; letter-spacing: -0.03em;
+      line-height: 1.05; margin-bottom: 24px;
+    }
+    .case-subtitle {
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      font-weight: 500; color: var(--ink-2); max-width: 56ch; line-height: 1.65;
+    }
+
+    /* Meta strip */
+    .case-meta {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .case-meta-item { background: var(--bg); padding: 24px 40px; display: flex; flex-direction: column; gap: 4px; }
+    .case-meta-label { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+    .case-meta-value { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+    /* ── SECTIONS ────────────────────────────────────────────── */
+    .case-section { padding: 80px 40px; }
+    .case-section-narrow { max-width: 720px; margin: 0 auto; }
+    .case-section-wide { max-width: 1100px; margin: 0 auto; }
+    .case-label { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 20px; }
+    .case-heading {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 20px;
+    }
+    .case-body { font-size: 15px; font-weight: 500; color: var(--ink-2); line-height: 1.75; }
+    .case-body + .case-body { margin-top: 16px; }
+    .case-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+
+    /* Images */
+    .case-img {
+      width: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .case-img img { width: 100%; height: auto; display: block; }
+    .case-img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .case-img-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    /* Phone mockup row — 3 phones side-by-side with center elevated */
+    .phone-row {
+      display: grid; grid-template-columns: 1fr 1.2fr 1fr;
+      gap: 20px; align-items: end;
+      max-width: 900px; margin: 0 auto;
+    }
+    .phone-row .case-img { border: none; background: transparent; }
+
+    /* Feature callouts */
+    .case-features {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .case-feature { background: var(--bg); padding: 32px; }
+    .case-feature-icon {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .case-feature-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .case-feature-body { font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.65; }
+
+    /* Pull quote */
+    .case-quote { padding: 64px 40px; background: var(--surface); }
+    .case-quote blockquote {
+      max-width: 800px; margin: 0 auto;
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+      font-weight: 600; letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .case-quote cite { display: block; margin-top: 20px; font-size: 13px; font-weight: 500; color: var(--ink-2); font-style: normal; }
+
+    /* Stats */
+    .case-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .case-stat { background: var(--bg); padding: 40px; display: flex; flex-direction: column; gap: 8px; }
+    .case-stat-num { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .case-stat-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+
+    /* Next case */
+    .case-next {
+      padding: 80px 40px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;
+    }
+    .case-next-label { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 8px; }
+    .case-next-title { font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; letter-spacing: -0.02em; }
+    .case-next-link {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; transition: gap .2s var(--ease-out);
+    }
+    .case-next-link:hover { gap: 16px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 40px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    footer p { font-size: 13px; color: var(--ink-2); }
+
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-overlay { display: flex; padding: 84px 24px 48px; }
+      .case-header { padding: 96px 24px 56px; }
+      .case-meta { grid-template-columns: 1fr 1fr; }
+      .case-meta-item { padding: 20px 24px; }
+      .case-section { padding: 56px 24px; }
+      .case-grid-2 { grid-template-columns: 1fr; gap: 32px; }
+      .case-features { grid-template-columns: 1fr; }
+      .case-stats { grid-template-columns: 1fr; }
+      .case-img-grid { grid-template-columns: 1fr; }
+      .case-img-grid-3 { grid-template-columns: 1fr; }
+      .phone-row { grid-template-columns: 1fr; gap: 16px; }
+      .case-quote { padding: 48px 24px; }
+      .case-next { padding: 56px 24px; }
+      footer { padding: 28px 24px; }
+    }
+    @media (max-width: 480px) {
+      nav { padding: 0 20px; }
+      .case-header { padding: 88px 20px 48px; }
+      .case-section { padding: 48px 20px; }
+      .case-meta { grid-template-columns: 1fr; }
+      .nav-overlay { padding: 84px 20px 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────── -->
+<nav>
+  <a href="index.html" class="nav-logo">Pedro Pranzoni</a>
+  <ul class="nav-links">
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <a href="index.html#work" class="nav-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Back to work
+  </a>
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-overlay" id="nav-overlay">
+  <ul class="nav-overlay-links">
+    <li><a href="index.html#work">Work <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+    <li><a href="experience.html">Experience <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+    <li><a href="index.html#contact">Contact <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+  </ul>
+  <div class="nav-overlay-footer">
+    <p>Based in Argentina</p>
+    <a href="index.html#contact" class="nav-overlay-cta">Let's chat</a>
+  </div>
+</div>
+
+<!-- ── PAGE HEADER ───────────────────────────────────────────── -->
+<header class="case-header">
+  <p class="case-eyebrow reveal">Product Design · PropTech · Mobile · 2024</p>
+  <h1 class="case-title reveal">Selling Properties Before They're Built</h1>
+  <p class="case-subtitle reveal">Web3D is a groundbreaking real estate platform that empowers developers, agents, and buyers with an immersive 3D experience — enabling potential buyers to explore and visualize properties before a single wall is raised.</p>
+</header>
+
+<!-- ── META STRIP ───────────────────────────────────────────── -->
+<div class="case-meta reveal">
+  <div class="case-meta-item">
+    <span class="case-meta-label">Role</span>
+    <span class="case-meta-value">Product Designer</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Platform</span>
+    <span class="case-meta-value">iOS · Android</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Year</span>
+    <span class="case-meta-value">2024</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Scope</span>
+    <span class="case-meta-value">End-to-end</span>
+  </div>
+</div>
+
+<!-- ── COVER IMAGE ───────────────────────────────────────────── -->
+<div class="case-section" style="padding-top: 56px; padding-bottom: 0;">
+  <div class="reveal" style="max-width: 1100px; margin: 0 auto;">
+    <div class="case-img">
+      <img src="images/web3d/Frame 4730.png" alt="Web3D — immersive property exploration on mobile" />
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERVIEW ──────────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-narrow">
+    <div class="case-grid-2 reveal">
+      <div>
+        <p class="case-label">The problem</p>
+        <h2 class="case-heading">Off-plan real estate is a leap of faith — it doesn't have to be</h2>
+      </div>
+      <div>
+        <p class="case-body">Buying a property that hasn't been built yet forces buyers to make one of the largest financial decisions of their lives based on floor plan printouts, physical scale models, and the imagination of a sales agent. This creates friction, hesitation, and long sales cycles for developers.</p>
+        <p class="case-body">Web3D eliminates that uncertainty. By seamlessly integrating 3D modeling, interactive floor exploration, photorealistic interior visualizations, and 360° virtual tours into a single mobile experience, it transforms how real estate projects are marketed and sold.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PULL QUOTE ────────────────────────────────────────────── -->
+<div class="case-quote reveal">
+  <blockquote>
+    "Our platform seamlessly integrates 3D modeling, interactive floor plans, and high-resolution visuals — providing a realistic and engaging preview of the future spaces."
+    <cite>— Web3D product brief</cite>
+  </blockquote>
+</div>
+
+<!-- ── CORE FEATURES ─────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Product overview</p>
+    <h2 class="case-heading reveal">Every view a buyer needs, in one app</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Web3D was designed around the decision journey of a property buyer — from first discovery to closing confidence.</p>
+
+    <div class="case-features reveal">
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <p class="case-feature-title">Aerial Building Explorer</p>
+        <p class="case-feature-body">A photorealistic top-down 3D view of the entire development. Buyers can navigate the building from above, select individual floors via a vertical floor picker, and get immediate spatial orientation before diving deeper.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <p class="case-feature-title">Interactive Floor Plans</p>
+        <p class="case-feature-body">Each floor renders a navigable 3D layout showing individual units with real-time availability status. Green markers highlight available units; tapping one surfaces all key details instantly.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <p class="case-feature-title">360° Virtual Tours</p>
+        <p class="case-feature-body">Room-by-room immersive tours of photorealistic interior renders. Buyers can navigate between Living Room, Kitchen, Bedroom, and other spaces, experiencing the unit as if they were already there.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <p class="case-feature-title">Video Walkthroughs</p>
+        <p class="case-feature-body">Cinematic property videos embedded directly in each unit's detail screen — giving buyers a guided, immersive walkthrough of the space with full playback control, no external links required.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <p class="case-feature-title">Unit Detail & Availability</p>
+        <p class="case-feature-body">Each unit card shows surface area, number of bedrooms, pool inclusion, type designation, and live availability status — giving buyers the precise information they need to act with confidence.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
+        <p class="case-feature-title">Property Listings Feed</p>
+        <p class="case-feature-body">A curated feed of available properties across multiple developments, filterable by type, size, and status. Buyers can discover new projects and jump straight into the immersive experience from a single tap.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── BUILDING EXPLORER ──────────────────────────────────────── -->
+<div class="case-section" style="background: var(--surface); padding-top: 80px; padding-bottom: 80px;">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Aerial explorer — navigate the building from the sky</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Buyers open the app to a photorealistic top-down render of the development. A vertical floor picker on the right lets them slice through the building level by level — from penthouse to ground floor — seeing exactly where their potential unit sits in the context of the whole structure.</p>
+
+    <div class="case-img-grid reveal">
+      <div class="case-img">
+        <img src="images/web3d/Frame 4732.png" alt="Web3D aerial building view with floor selector" />
+      </div>
+      <div class="case-img">
+        <img src="images/web3d/Frame 4863.png" alt="Web3D floor 24 selected with unit detail popup" />
+      </div>
+    </div>
+
+    <div class="case-grid-2 reveal" style="margin-top: 40px;">
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Real-time floor selection</p>
+        <p class="case-body">Tapping a floor number instantly transitions the 3D view to that level, rendering the floor's layout with available units clearly marked. The spatial orientation is preserved throughout — buyers always know exactly where they are in the building.</p>
+      </div>
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Unit availability at a glance</p>
+        <p class="case-body">Available units appear as green interactive markers on the 3D floor render. Tapping one surfaces a bottom sheet with the unit name, type, square footage, bedroom count, and key amenities — all without leaving the 3D view.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── INTERIOR TOUR ──────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Interior experience — live inside the unit before it exists</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Once a buyer selects a unit, they step inside. Photorealistic interior renders, interactive room navigation, a 3D model button, and embedded video walkthroughs all live on the same screen — no app-switching, no friction, just full immersion in the space they're considering buying.</p>
+
+    <div class="case-img reveal">
+      <img src="images/web3d/Frame 4731.png" alt="Web3D interior unit view with room navigation" />
+    </div>
+
+    <div class="case-grid-2 reveal" style="margin-top: 40px;">
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Room-by-room navigation</p>
+        <p class="case-body">A horizontal pill navigation at the bottom lets buyers switch between rooms — Living Room, Kitchen, Bedroom 1, and more. A thumbnail strip provides visual quick access to all available views in the unit.</p>
+      </div>
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">3D model & video access</p>
+        <p class="case-body">Two dedicated buttons in the thumbnail strip — a cube icon for the interactive 3D model and a play button for the video walkthrough — give buyers multiple modes of exploration, each accessible in a single tap from the interior view.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LISTINGS FEED ──────────────────────────────────────────── -->
+<div class="case-section" style="background: var(--surface); padding-top: 80px; padding-bottom: 80px;">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Property feed — discover, browse, decide</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">The listings feed is the entry point for buyers who haven't yet decided on a development. It surfaces available properties across multiple projects in a clean, scannable format — with enough context to decide which development deserves a deeper look.</p>
+
+    <div class="case-img-grid reveal">
+      <div class="case-img">
+        <img src="images/web3d/Feed.png" alt="Web3D property listings feed" />
+      </div>
+      <div class="case-img">
+        <img src="images/web3d/Feed_2.png" alt="Web3D property listings feed alternate view" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CARD DESIGN ────────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Design detail</p>
+    <h2 class="case-heading reveal">The unit card — information density done right</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Each property card was designed to carry maximum information with minimum clutter. Status, unit number, collection name, surface area, bedroom count, and key amenities all live within a compact card that buyers can scan in under two seconds.</p>
+
+    <div class="reveal" style="max-width: 480px; margin: 0 auto;">
+      <div class="case-img">
+        <img src="images/web3d/card.png" alt="Web3D unit card design" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STATS ─────────────────────────────────────────────────── -->
+<div class="case-stats reveal">
+  <div class="case-stat">
+    <span class="case-stat-num">6</span>
+    <span class="case-stat-label">Distinct buyer touchpoints unified in a single mobile experience</span>
+  </div>
+  <div class="case-stat">
+    <span class="case-stat-num">3D</span>
+    <span class="case-stat-label">Aerial, floor-level, and interior views — three spatial layers, one app</span>
+  </div>
+  <div class="case-stat">
+    <span class="case-stat-num">0</span>
+    <span class="case-stat-label">Physical site visits required to make a fully informed purchase decision</span>
+  </div>
+</div>
+
+<!-- ── LEARNINGS ─────────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-narrow reveal">
+    <p class="case-label">Reflection</p>
+    <h2 class="case-heading">When design removes fear, decisions follow</h2>
+    <p class="case-body">The core insight behind Web3D is that buyer hesitation in off-plan real estate is almost always rooted in a failure of imagination — buyers simply can't picture what they're buying. The platform's job isn't to sell properties; it's to make the invisible visible.</p>
+    <p class="case-body" style="margin-top: 16px;">Designing an experience that moves from aerial overview to floor plan to interior walkthrough to video — all within a single, friction-free flow — required constant focus on spatial continuity. Every transition needed to feel like a natural step deeper into the property, not a jump to a different tool.</p>
+  </div>
+</div>
+
+<!-- ── NEXT CASE ─────────────────────────────────────────────── -->
+<div class="case-next reveal">
+  <div>
+    <p class="case-next-label">Back to the beginning</p>
+    <p class="case-next-title">A Centralized Operating System for Interior Design Projects</p>
+  </div>
+  <a href="work-1.html" class="case-next-link">
+    View case
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</div>
+
+<footer>
+  <p>© 2026 Pedro Pranzoni.</p>
+</footer>
+
+<script>
+  /* ─ Hamburger / mobile nav ─────────────────────────────────── */
+  const hamburger  = document.getElementById('hamburger');
+  const navOverlay = document.getElementById('nav-overlay');
+
+  function openMenu() {
+    navOverlay.style.display = 'flex';
+    requestAnimationFrame(() => navOverlay.classList.add('open'));
+    hamburger.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    navOverlay.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    navOverlay.addEventListener('transitionend', () => {
+      if (!navOverlay.classList.contains('open')) navOverlay.style.display = 'none';
+    }, { once: true });
+  }
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  navOverlay.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+  /* ─ Scroll reveal ─────────────────────────────────────────── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  /* ─ Gate: redirect if not unlocked ───────────────────────── */
+  if (!sessionStorage.getItem('portfolio_unlocked')) {
+    window.location.href = 'index.html';
+  }
+</script>
+
+</body>
+</html>

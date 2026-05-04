@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pedro Pranzoni — Product Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/index.css" />
+</head>
+<body>
+
+<div class="scroll-bar" aria-hidden="true"></div>
+
+<!-- ── NAV ───────────────────────────────────────────────────── -->
+<nav id="nav">
+  <div class="nav-logo">Pedro Pranzoni</div>
+  <ul class="nav-links" id="nav-links-desktop">
+    <li><a href="#work">Work</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── FULLSCREEN MOBILE NAV ─────────────────────────────────── -->
+<div class="nav-overlay" id="nav-overlay" role="dialog" aria-label="Navigation">
+  <ul class="nav-overlay-links">
+    <li>
+      <a href="#work" id="ol-work">Work
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </li>
+    <li>
+      <a href="experience.html">Experience
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </li>
+    <li>
+      <a href="#contact" id="ol-contact">Contact
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </li>
+  </ul>
+  <div class="nav-overlay-footer">
+    <p>Based in Argentina</p>
+  </div>
+</div>
+
+<!-- ── HERO ──────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-center">
+    <p class="hero-eyebrow">Product Designer · Based in Argentina</p>
+    <h1 class="hero-name">
+      <span class="line-wrap"><span class="line">Pedro Pranzoni.</span></span>
+    </h1>
+    <p class="hero-bio">
+      Passionate about creative problem-solving and technology. I design
+      end-to-end digital products that are useful, scalable, and feel right.
+    </p>
+  </div>
+
+  <div class="hero-status">
+    <span class="status-dot"></span>
+    Available for projects · Jan 2025 – Present @ Rootstrap
+  </div>
+</section>
+
+<!-- ── WORK ───────────────────────────────────────────────────── -->
+<section id="work">
+  <div class="work-grid-3">
+
+    <div class="project-card reveal" data-card="0" onclick="openModal(0)">
+      <div class="project-thumb">
+        <img src="images/simone/Task.png" alt="Simone task manager" class="project-thumb-img" />
+        <div class="project-thumb-overlay">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h3 class="project-title">A Centralized Operating System for Interior Design Projects</h3>
+        <p class="project-desc">Simone brings task management, specification tracking, team collaboration, and client billing into a single workspace purpose-built for interior design firms.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-1" data-card="1" onclick="openModal(1)">
+      <div class="project-thumb">
+        <img src="images/cpe/Workspace.png" alt="CPE Workspace" class="project-thumb-img" />
+        <div class="project-thumb-overlay">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h3 class="project-title">A Unified Workspace for Payroll Service Consultants</h3>
+        <p class="project-desc">Redesigning ADP's internal platform to consolidate six tools — Inbox, Chat, Calls, Client Support, Feedback, and a Workspace dashboard — into one coherent experience for payroll consultants.</p>
+      </div>
+    </div>
+
+    <div class="project-card reveal reveal-delay-2" data-card="2" onclick="openModal(2)">
+      <div class="project-thumb">
+        <img src="images/web3d/Frame 4730.png" alt="Web3D immersive property experience" class="project-thumb-img" />
+        <div class="project-thumb-overlay">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+      </div>
+      <div class="project-info">
+        <h3 class="project-title">Selling Properties Before They're Built</h3>
+        <p class="project-desc">Web3D is a PropTech platform that lets buyers explore real estate in immersive 3D — aerial building views, interactive floor plans, 360° tours, and video walkthroughs, all before construction begins.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── PASSWORD MODAL ─────────────────────────────────────────── -->
+<div id="pwd-modal" class="pwd-modal" hidden>
+  <div class="pwd-backdrop" onclick="closeModal()"></div>
+  <div class="pwd-dialog">
+    <div class="pwd-lock-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <p class="pwd-title">This project is protected</p>
+    <p class="pwd-hint">What's the right move after seeing this portfolio?</p>
+    <input type="text" id="pwd-input" class="pwd-input" placeholder="Your answer..." autocomplete="off" />
+    <p id="pwd-error" class="pwd-error" hidden>Not quite — try again! 😄</p>
+    <div class="pwd-actions">
+      <button class="pwd-submit" onclick="checkPassword()">Unlock</button>
+      <button class="pwd-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONTACT ────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="contact-body reveal">
+    <div class="contact-left">
+      <h2 class="contact-big-heading">Let's talk!</h2>
+      <p class="contact-sub">Get in touch to learn how I can help you build better products and experiences.</p>
+    </div>
+    <ul class="contact-links">
+      <li><a href="mailto:pranzoni.pedro@gmail.com" class="contact-row">
+        pranzoni.pedro@gmail.com
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a></li>
+      <li><a href="https://linkedin.com/in/pranzoni-pedro/" target="_blank" rel="noopener" class="contact-row">
+        linkedin.com/in/pranzoni-pedro/
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────── -->
+<footer>
+  <p>© 2026 Pedro Pranzoni.</p>
+</footer>
+
+<script src="js/index.js"></script>
+</body>
+</html>

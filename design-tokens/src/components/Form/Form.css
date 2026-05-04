@@ -1,0 +1,233 @@
+/* ─── Shared typography base ──────────────────────────────────────────────── */
+.ds-form * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+
+/* ─── FormField wrapper ───────────────────────────────────────────────────── */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+/* ─── Label row ───────────────────────────────────────────────────────────── */
+.form-field__label-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-field__label {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222326;
+  line-height: 1.4;
+}
+.form-field__required {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ac3333;
+  line-height: 1.4;
+}
+
+/* ─── Helper text ─────────────────────────────────────────────────────────── */
+.form-field__helper {
+  font-size: 14px;
+  font-weight: 400;
+  color: #63656e;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-field__helper--error { color: #63656e; }
+.form-field__helper-icon   { color: #ac3333; flex-shrink: 0; }
+
+/* ─── Counter text ────────────────────────────────────────────────────────── */
+.form-field__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.form-field__counter {
+  font-size: 14px;
+  color: #9ea0a9;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ─── TextInput ───────────────────────────────────────────────────────────── */
+.text-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #9ea0a9;
+  border-radius: 4px;
+  height: 40px;
+  transition: border-color 120ms ease, border-width 120ms ease, box-shadow 120ms ease;
+  cursor: text;
+}
+
+/* States */
+.text-input:focus-within {
+  border-color: #9ea0a9;
+  border-width: 2px;
+  outline: none;
+}
+.text-input--active,
+.text-input:focus-within {
+  border-color: #9e77ed;
+  border-width: 2px;
+}
+.text-input--filled {
+  border-color: #b692f6;
+  border-width: 1px;
+}
+.text-input--disabled {
+  background: #f4f4f5;
+  border-color: #d4d5d9;
+  border-width: 1px;
+  cursor: not-allowed;
+}
+.text-input--error {
+  border-color: #ac3333 !important;
+  border-width: 2px !important;
+}
+
+.text-input__field {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #222326;
+  line-height: 20px;
+  font-family: inherit;
+  min-width: 0;
+}
+.text-input__field::placeholder { color: #9ea0a9; }
+.text-input__field:disabled { cursor: not-allowed; color: #9ea0a9; }
+
+.text-input__affix {
+  font-size: 14px;
+  color: #9ea0a9;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.text-input__icon {
+  display: flex;
+  align-items: center;
+  color: #9ea0a9;
+  flex-shrink: 0;
+}
+.text-input--disabled .text-input__icon,
+.text-input--disabled .text-input__affix { color: #d4d5d9; }
+
+/* ─── Checkbox / Radio ────────────────────────────────────────────────────── */
+.cb-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.cb-radio--disabled { cursor: not-allowed; }
+
+/* Control shell */
+.cb-radio__control {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1.5px solid #d4d5d9;
+  transition: background 100ms, border-color 100ms;
+}
+
+/* Size: large */
+.cb-radio--large  .cb-radio__control { width: 24px; height: 24px; }
+.cb-radio--large  .cb-radio__label   { font-size: 16px; }
+
+/* Size: small */
+.cb-radio--small  .cb-radio__control { width: 18px; height: 18px; }
+.cb-radio--small  .cb-radio__label   { font-size: 14px; }
+
+/* Shape */
+.cb-radio--checkbox .cb-radio__control { border-radius: 4px; }
+.cb-radio--radio    .cb-radio__control { border-radius: 50%; }
+
+/* Checked state */
+.cb-radio--checked .cb-radio__control {
+  background: #7f56d9;
+  border-color: #7f56d9;
+}
+
+/* Disabled state */
+.cb-radio--disabled .cb-radio__control {
+  background: #f4f4f5;
+  border-color: #d4d5d9;
+}
+.cb-radio--disabled.cb-radio--checked .cb-radio__control {
+  background: #d4d5d9;
+  border-color: #d4d5d9;
+}
+
+.cb-radio__label { color: #222326; line-height: 1.4; }
+.cb-radio--disabled .cb-radio__label { color: #63656e; }
+
+/* Radio inner dot */
+.cb-radio__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.cb-radio--small .cb-radio__dot { width: 6px; height: 6px; }
+
+/* Checkbox check icon */
+.cb-radio__check { color: #ffffff; }
+
+/* ─── NumberInput ─────────────────────────────────────────────────────────── */
+.number-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+}
+
+.number-input__btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 48px;
+  background: #e9d7fe;
+  border: 1px solid #e9d7fe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #6941c6;
+  transition: background 100ms, border-color 100ms;
+  flex-shrink: 0;
+  font-size: 20px;
+  line-height: 1;
+  font-family: inherit;
+}
+.number-input__btn:hover:not(:disabled) { background: #d6bbfb; border-color: #d6bbfb; }
+.number-input__btn:active:not(:disabled){ background: #b692f6; border-color: #b692f6; }
+.number-input__btn:disabled {
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+  color: #d4d5d9;
+  cursor: not-allowed;
+}
+
+.number-input__value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #222326;
+  min-width: 32px;
+  text-align: center;
+  font-family: inherit;
+}
+.number-input--disabled .number-input__value { color: #63656e; }

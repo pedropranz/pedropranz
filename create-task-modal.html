@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Task Modal</title>
+  <style>
+    :root {
+      --space-1:  4px;
+      --space-2:  8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --text-xs:   11px;
+      --text-sm:   13px;
+      --text-base: 14px;
+      --text-md:   17px;
+      --text-lg:   21px;
+
+      --gray-0:   #FAFAF9;
+      --gray-50:  #F5F4F2;
+      --gray-100: #EDECEA;
+      --gray-200: #DDDBD8;
+      --gray-300: #C5C2BE;
+      --gray-400: #9E9A95;
+      --gray-500: #78746E;
+      --gray-600: #57534E;
+      --gray-700: #3C3935;
+      --gray-800: #272420;
+      --gray-900: #1A1714;
+
+      --surface:      #FFFFFF;
+      --border:       var(--gray-100);
+      --border-focus: var(--gray-800);
+      --text:         var(--gray-900);
+      --text-muted:   var(--gray-500);
+      --text-placeholder: var(--gray-300);
+      --danger:       #DC2626;
+      --danger-bg:    #FEF2F2;
+
+      --shadow-modal: 0 24px 64px -8px rgba(0,0,0,0.22), 0 8px 20px -4px rgba(0,0,0,0.1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: var(--text-base);
+      color: var(--text);
+      background: #E8E6E1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Overlay ── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,13,10,0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      animation: fade-in 200ms var(--ease-out) both;
+    }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ── Modal shell: two-panel ── */
+    .modal {
+      display: flex;
+      width: 100%;
+      max-width: 680px;
+      height: 540px;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.08);
+      animation: modal-in 260ms var(--ease-out) both;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.96) translateY(12px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ══ LEFT PANEL ══════════════════════════════════════════════════ */
+    .sidebar {
+      width: 200px;
+      flex-shrink: 0;
+      background: var(--gray-900);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-6) 0 var(--space-4);
+    }
+
+    .sidebar__title {
+      font-size: var(--text-md);
+      font-weight: 600;
+      color: #F5F3F0;
+      letter-spacing: -0.02em;
+      padding: 0 var(--space-5) var(--space-5);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      margin-bottom: var(--space-3);
+    }
+
+    .task-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-3);
+    }
+
+    .task-list::-webkit-scrollbar { width: 4px; }
+    .task-list::-webkit-scrollbar-track { background: transparent; }
+    .task-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-2);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 120ms ease;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    .task-item:hover { background: rgba(255,255,255,0.06); }
+
+    .task-item.active {
+      background: rgba(255,255,255,0.11);
+    }
+
+    .task-item__num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 120ms, color 120ms, border-color 120ms;
+    }
+
+    .task-item.active .task-item__num {
+      background: rgba(255,255,255,0.18);
+      border-color: rgba(255,255,255,0.2);
+      color: #F5F3F0;
+    }
+
+    .task-item.complete .task-item__num {
+      background: rgba(34,197,94,0.2);
+      border-color: rgba(34,197,94,0.3);
+      color: #4ade80;
+    }
+
+    .task-item__name {
+      font-size: var(--text-sm);
+      color: rgba(255,255,255,0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      transition: color 120ms;
+    }
+
+    .task-item.active .task-item__name { color: rgba(255,255,255,0.9); }
+    .task-item.complete .task-item__name { color: rgba(255,255,255,0.4); text-decoration: line-through; }
+
+    .task-item__delete {
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: rgba(255,255,255,0);
+      transition: color 120ms, background 120ms;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .task-item:hover .task-item__delete { color: rgba(255,255,255,0.3); }
+    .task-item__delete:hover { color: #f87171 !important; background: rgba(248,113,113,0.12); }
+
+    .sidebar__add {
+      margin: var(--space-3) var(--space-3) 0;
+      padding: var(--space-2) var(--space-2);
+      border: 1.5px dashed rgba(255,255,255,0.12);
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255,255,255,0.4);
+      font-size: var(--text-sm);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      transition: border-color 120ms, color 120ms, background 120ms;
+    }
+    .sidebar__add:hover {
+      border-color: rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .sidebar__footer {
+      padding: var(--space-4) var(--space-5) 0;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      margin-top: var(--space-3);
+    }
+
+    .sidebar__count {
+      font-size: var(--text-xs);
+      color: rgba(255,255,255,0.28);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* ══ RIGHT PANEL ═════════════════════════════════════════════════ */
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-5) var(--space-6) var(--space-4);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel__badge {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--gray-400);
+      transition: background 120ms, color 120ms;
+    }
+    .btn-icon:hover { background: var(--gray-100); color: var(--gray-700); }
+
+    .panel__body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-5) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .panel__body::-webkit-scrollbar { width: 5px; }
+    .panel__body::-webkit-scrollbar-track { background: transparent; }
+    .panel__body::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 99px; }
+
+    /* ── Fields ── */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .field__label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--gray-600);
+    }
+    .field__label em { color: var(--danger); font-style: normal; margin-left: 2px; }
+
+    .input, .select {
+      height: 38px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: var(--text-sm);
+      color: var(--text);
+      padding: 0 12px;
+      width: 100%;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 120ms, box-shadow 120ms;
+    }
+    .input::placeholder { color: var(--text-placeholder); }
+    .input:hover, .select:hover { border-color: var(--gray-300); }
+    .input:focus, .select:focus {
+      border-color: var(--gray-800);
+      box-shadow: 0 0 0 3px rgba(26,23,20,0.07);
+    }
+    .input.error, .select.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.09);
+    }
+
+    .select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23C5C2BE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+      cursor: pointer;
+    }
+
+    .row { display: grid; gap: var(--space-3); }
+    .row--2 { grid-template-columns: 1fr 1fr; }
+    .row--3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    /* ── Priority chips ── */
+    .chip-group {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      height: 32px;
+      padding: 0 var(--space-3);
+      border-radius: 99px;
+      border: 1.5px solid var(--gray-200);
+      background: transparent;
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--gray-500);
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.01em;
+      transition: all 120ms;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip:hover { border-color: var(--gray-400); color: var(--gray-700); }
+    .chip.selected { border-color: var(--gray-900); background: var(--gray-900); color: #F5F3F0; }
+    .chip--critical.selected { border-color: #DC2626; background: #DC2626; color: #fff; }
+    .chip--high.selected    { border-color: #EA580C; background: #EA580C; color: #fff; }
+    .chip--medium.selected  { border-color: #CA8A04; background: #CA8A04; color: #fff; }
+    .chip--low.selected     { border-color: #16A34A; background: #16A34A; color: #fff; }
+
+    /* ── Panel footer ── */
+    .panel__footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-6);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel__nav {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .btn-nav {
+      height: 34px;
+      padding: 0 var(--space-3);
+      border: 1.5px solid var(--gray-200);
+      border-radius: 7px;
+      background: transparent;
+      font-size: var(--text-sm);
+      color: var(--gray-500);
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 120ms;
+    }
+    .btn-nav:hover:not(:disabled) { border-color: var(--gray-400); color: var(--gray-800); }
+    .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-actions { display: flex; gap: var(--space-2); }
+
+    .btn {
+      height: 36px;
+      padding: 0 var(--space-5);
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      letter-spacing: -0.01em;
+      transition: all 120ms;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .btn--ghost {
+      background: transparent;
+      color: var(--gray-500);
+      border: 1.5px solid var(--gray-200);
+    }
+    .btn--ghost:hover { background: var(--gray-50); color: var(--gray-800); border-color: var(--gray-300); }
+
+    .btn--primary {
+      background: var(--gray-900);
+      color: #F5F3F0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .btn--primary:hover { background: var(--gray-700); }
+
+    /* ── Empty state ── */
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      color: var(--gray-300);
+      padding: var(--space-8);
+      text-align: center;
+    }
+    .empty svg { opacity: 0.4; }
+    .empty p { font-size: var(--text-sm); color: var(--gray-400); }
+
+    /* ── Slide transition ── */
+    .panel__body.slide-in {
+      animation: slide-in 180ms var(--ease-out) both;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 560px) {
+      .modal { flex-direction: column; height: auto; max-height: 95vh; }
+      .sidebar { width: 100%; padding: var(--space-4) 0 var(--space-3); }
+      .sidebar__title { padding: 0 var(--space-4) var(--space-3); }
+      .task-list { display: flex; flex-direction: row; gap: var(--space-2); padding: 0 var(--space-4); overflow-x: auto; overflow-y: visible; }
+      .task-item { flex-direction: column; align-items: center; min-width: 52px; text-align: center; padding: var(--space-2); }
+      .task-item__name { display: none; }
+      .task-item__delete { display: none; }
+      .sidebar__add { margin: 0 var(--space-2); }
+      .sidebar__footer { display: none; }
+      .row--3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="panel-badge">
+  <div class="modal" id="modal">
+
+    <!-- ─── Left: Task list sidebar ─── -->
+    <div class="sidebar">
+      <div class="sidebar__title">Create Task</div>
+      <div class="task-list" id="task-list"></div>
+
+      <button class="sidebar__add" onclick="addTask()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Add task
+      </button>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__count" id="task-count">0 tasks</div>
+      </div>
+    </div>
+
+    <!-- ─── Right: Form panel ─── -->
+    <div class="panel">
+      <div class="panel__header">
+        <span class="panel__badge" id="panel-badge">Task details</span>
+        <button class="btn-icon" aria-label="Close" onclick="closeModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="panel__body" id="panel-body">
+        <!-- content injected by JS -->
+      </div>
+
+      <div class="panel__footer">
+        <div class="panel__nav">
+          <button class="btn-nav" id="btn-prev" onclick="navigate(-1)" disabled>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            Prev
+          </button>
+          <button class="btn-nav" id="btn-next" onclick="navigate(1)" disabled>
+            Next
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="btn-actions">
+          <button class="btn btn--ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn--primary" onclick="handleSubmit()">
+            Create
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ── State ────────────────────────────────────────────────────────────
+  let tasks = [];
+  let activeId = null;
+  let counter = 0;
+
+  const PROJECTS  = ['Alpha Redesign', 'Beta Launch', 'Infrastructure', 'Marketing Q2'];
+  const ROOMS     = ['Design', 'Engineering', 'Marketing', 'Product', 'QA'];
+  const TYPES     = ['Bug', 'Feature', 'Improvement', 'Research', 'Task'];
+  const REVIEWERS = ['Alice Chen', 'Bob Kim', 'Carlos Reyes', 'Diana Wu'];
+  const ITEMS     = ['Backlog', 'Epic', 'Story', 'Subtask'];
+  const STATUSES  = ['Not Started', 'In Progress', 'In Review', 'Done', 'Blocked'];
+
+  function newTask() {
+    return { id: ++counter, name: '', project: '', room: '', type: '', reviewer: '', item: '', status: '', priority: '' };
+  }
+
+  function isComplete(t) {
+    return t.name && t.project && t.room && t.type && t.reviewer && t.item && t.status && t.priority;
+  }
+
+  // ── Sidebar rendering ────────────────────────────────────────────────
+  function renderSidebar() {
+    const list = document.getElementById('task-list');
+    list.innerHTML = tasks.map(t => `
+      <div class="task-item ${t.id === activeId ? 'active' : ''} ${isComplete(t) ? 'complete' : ''}"
+           onclick="setActive(${t.id})">
+        <div class="task-item__num">
+          ${isComplete(t)
+            ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`
+            : t.id}
+        </div>
+        <span class="task-item__name">${t.name || 'Untitled task'}</span>
+        ${tasks.length > 1 ? `
+        <button class="task-item__delete" onclick="event.stopPropagation(); removeTask(${t.id})" aria-label="Remove task">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>` : ''}
+      </div>`).join('');
+
+    const count = document.getElementById('task-count');
+    count.textContent = `${tasks.length} task${tasks.length !== 1 ? 's' : ''}`;
+
+    const idx = tasks.findIndex(t => t.id === activeId);
+    document.getElementById('btn-prev').disabled = idx <= 0;
+    document.getElementById('btn-next').disabled = idx >= tasks.length - 1;
+  }
+
+  // ── Form rendering ───────────────────────────────────────────────────
+  function sel(id, placeholder, options, value) {
+    return `<select class="select" id="f-${id}" onchange="updateField('${id}', this.value)">
+      <option value="" ${!value ? 'selected' : ''} disabled>${placeholder}</option>
+      ${options.map(o => `<option value="${o}" ${o === value ? 'selected' : ''}>${o}</option>`).join('')}
+    </select>`;
+  }
+
+  function renderPanel() {
+    const body = document.getElementById('panel-body');
+    const badge = document.getElementById('panel-badge');
+
+    if (!activeId) {
+      badge.textContent = 'Task details';
+      body.innerHTML = `
+        <div class="empty">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="M12 8v8M8 12h8"/>
+          </svg>
+          <p>Select a task from the sidebar<br>or add a new one to get started.</p>
+        </div>`;
+      return;
+    }
+
+    const t = tasks.find(t => t.id === activeId);
+    const idx = tasks.findIndex(t => t.id === activeId);
+    badge.textContent = `Task ${idx + 1} of ${tasks.length}`;
+
+    body.innerHTML = `
+      <div class="field">
+        <label class="field__label" for="f-name">Task Name <em>*</em></label>
+        <input class="input" type="text" id="f-name" placeholder="e.g. Update login flow…"
+          value="${escHtml(t.name)}" oninput="updateField('name', this.value)" autocomplete="off"/>
+      </div>
+
+      <div class="row row--2">
+        <div class="field">
+          <label class="field__label" for="f-project">Project <em>*</em></label>
+          ${sel('project', 'Select…', PROJECTS, t.project)}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-room">Room <em>*</em></label>
+          ${sel('room', 'Select…', ROOMS, t.room)}
+        </div>
+      </div>
+
+      <div class="row row--2">
+        <div class="field">
+          <label class="field__label" for="f-type">Type <em>*</em></label>
+          ${sel('type', 'Select…', TYPES, t.type)}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-reviewer">Review With <em>*</em></label>
+          ${sel('reviewer', 'Select…', REVIEWERS, t.reviewer)}
+        </div>
+      </div>
+
+      <div class="row row--2">
+        <div class="field">
+          <label class="field__label" for="f-item">Item <em>*</em></label>
+          ${sel('item', 'Select…', ITEMS, t.item)}
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-status">Status <em>*</em></label>
+          ${sel('status', 'Select…', STATUSES, t.status)}
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label">Priority <em>*</em></label>
+        <div class="chip-group">
+          ${[
+            { label: 'Critical', cls: 'critical', icon: '↑↑' },
+            { label: 'High',     cls: 'high',     icon: '↑' },
+            { label: 'Medium',   cls: 'medium',   icon: '→' },
+            { label: 'Low',      cls: 'low',      icon: '↓' },
+          ].map(p => `
+            <button class="chip chip--${p.cls} ${t.priority === p.label ? 'selected' : ''}"
+                    onclick="updateField('priority', '${p.label}'); renderAll()">
+              <span>${p.icon}</span>${p.label}
+            </button>`).join('')}
+        </div>
+      </div>`;
+
+    body.classList.remove('slide-in');
+    void body.offsetWidth;
+    body.classList.add('slide-in');
+  }
+
+  function renderAll() { renderSidebar(); renderPanel(); }
+
+  // ── Actions ──────────────────────────────────────────────────────────
+  function addTask() {
+    const t = newTask();
+    tasks.push(t);
+    activeId = t.id;
+    renderAll();
+    requestAnimationFrame(() => {
+      const input = document.getElementById('f-name');
+      if (input) input.focus();
+    });
+  }
+
+  function removeTask(id) {
+    const idx = tasks.findIndex(t => t.id === id);
+    tasks.splice(idx, 1);
+    if (activeId === id) {
+      activeId = tasks[Math.min(idx, tasks.length - 1)]?.id ?? null;
+    }
+    renderAll();
+  }
+
+  function setActive(id) {
+    if (activeId === id) return;
+    activeId = id;
+    renderAll();
+  }
+
+  function navigate(dir) {
+    const idx = tasks.findIndex(t => t.id === activeId);
+    const next = tasks[idx + dir];
+    if (next) { activeId = next.id; renderAll(); }
+  }
+
+  function updateField(key, value) {
+    const t = tasks.find(t => t.id === activeId);
+    if (t) {
+      t[key] = value;
+      // Update sidebar name live
+      renderSidebar();
+    }
+  }
+
+  function handleSubmit() {
+    let hasError = false;
+    tasks.forEach(t => { if (!isComplete(t)) hasError = true; });
+    if (hasError) {
+      // Switch to first incomplete task
+      const first = tasks.find(t => !isComplete(t));
+      if (first) { activeId = first.id; renderAll(); }
+      // Highlight empty fields
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.input, .select').forEach(el => {
+          if (!el.value) {
+            el.classList.add('error');
+            el.addEventListener('input',  () => el.classList.remove('error'), { once: true });
+            el.addEventListener('change', () => el.classList.remove('error'), { once: true });
+          }
+        });
+      });
+      return;
+    }
+    closeModal();
+  }
+
+  function closeModal() {
+    const overlay = document.querySelector('.overlay');
+    const modal   = document.getElementById('modal');
+    modal.style.transition   = 'opacity 160ms ease, transform 160ms ease';
+    overlay.style.transition = 'opacity 200ms ease';
+    modal.style.opacity      = '0';
+    modal.style.transform    = 'scale(0.97) translateY(8px)';
+    overlay.style.opacity    = '0';
+    setTimeout(() => overlay.remove(), 210);
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowDown' && e.altKey) navigate(1);
+    if (e.key === 'ArrowUp'   && e.altKey) navigate(-1);
+  });
+
+  // ── Init ─────────────────────────────────────────────────────────────
+  addTask();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "color": {
+    "semantic": {
+      "background": {
+        "default":  { "value": "{color.base.gray.0}" },
+        "subtle":   { "value": "{color.base.gray.100}" },
+        "muted":    { "value": "{color.base.gray.200}" }
+      },
+      "text": {
+        "primary":   { "value": "{color.base.gray.900}" },
+        "secondary": { "value": "{color.base.gray.600}" },
+        "disabled":  { "value": "{color.base.gray.400}" },
+        "inverse":   { "value": "{color.base.gray.0}" }
+      },
+      "border": {
+        "default": { "value": "{color.base.gray.200}" },
+        "strong":  { "value": "{color.base.gray.400}" }
+      },
+      "action": {
+        "primary":        { "value": "{color.base.blue.500}" },
+        "primary-hover":  { "value": "{color.base.blue.700}" },
+        "primary-text":   { "value": "{color.base.gray.0}" }
+      },
+      "feedback": {
+        "success": { "value": "{color.base.green.500}" },
+        "error":   { "value": "{color.base.red.500}" },
+        "warning": { "value": "{color.base.yellow.500}" }
+      }
+    }
+  }
+}

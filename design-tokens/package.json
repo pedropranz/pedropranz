@@ -1,0 +1,32 @@
+{
+  "name": "design-token-pipeline",
+  "version": "1.0.0",
+  "description": "Design token pipeline — transforms source tokens into CSS, JS, and JSON outputs",
+  "type": "module",
+  "scripts": {
+    "build": "node src/build.js",
+    "build:figma": "node sd.figma.js",
+    "watch": "nodemon --watch tokens --ext json --exec npm run build",
+    "watch:figma": "nodemon --watch tokens.json --exec npm run build:figma",
+    "lint": "node src/lint.js",
+    "storybook": "storybook dev -p 6006",
+    "build:storybook": "storybook build"
+  },
+  "dependencies": {
+    "style-dictionary": "^4.4.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/addon-interactions": "^8.6.14",
+    "@storybook/blocks": "^8.6.14",
+    "@storybook/react-vite": "^8.6.18",
+    "@storybook/test": "^8.6.18",
+    "@vitejs/plugin-react": "^5.2.0",
+    "nodemon": "^3.1.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "serve": "^14.2.6",
+    "storybook": "^8.6.18",
+    "vite": "^6.4.2"
+  }
+}

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPE — Pedro Pranzoni</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #ffffff;
+      --surface:   #f5f5f5;
+      --surface-2: #ebebeb;
+      --ink:       #000000;
+      --ink-2:     #666666;
+      --border:    rgba(0,0,0,.08);
+      --border-md: rgba(0,0,0,.14);
+      --ease-out:  cubic-bezier(0.22, 0.68, 0, 1);
+      --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Manrope', system-ui, sans-serif;
+      background: var(--bg); color: var(--ink);
+      font-weight: 500; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+    .nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color .2s; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-back {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--ink-2); transition: color .2s;
+    }
+    .nav-back:hover { color: var(--ink); }
+    .nav-back svg { transition: transform .2s var(--ease-out); }
+    .nav-back:hover svg { transform: translateX(-3px); }
+
+    /* ── HAMBURGER ───────────────────────────────────────────── */
+    .hamburger {
+      display: none; flex-direction: column; justify-content: center; align-items: center;
+      gap: 5px; background: none; border: none; cursor: pointer;
+      width: 44px; height: 44px; position: relative; z-index: 210;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 1.5px; background: var(--ink);
+      transition: transform .35s var(--ease-snap), opacity .2s; transform-origin: center;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ── OVERLAY NAV ─────────────────────────────────────────── */
+    .nav-overlay {
+      display: none; position: fixed; inset: 0; z-index: 190;
+      flex-direction: column; background: var(--bg);
+      padding: 96px 40px 48px; opacity: 0; transform: translateY(-10px);
+      transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
+      pointer-events: none; overflow-y: auto;
+    }
+    .nav-overlay.open { opacity: 1; transform: none; pointer-events: auto; }
+    .nav-overlay-links { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .nav-overlay-links li { border-bottom: 1px solid var(--border); }
+    .nav-overlay-links li:first-child { border-top: 1px solid var(--border); }
+    .nav-overlay-links a {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 0; font-size: clamp(1.6rem, 6vw, 2.4rem);
+      font-weight: 600; color: var(--ink); transition: color .2s; line-height: 1;
+    }
+    .nav-overlay-links a:hover { color: var(--ink-2); }
+    .nav-overlay-footer { padding-top: 40px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+    .nav-overlay-footer p { font-size: 13px; color: var(--ink-2); }
+    .nav-overlay-cta {
+      display: inline-block; background: var(--ink); color: var(--bg);
+      font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 600;
+      border-radius: 4px; padding: 14px 32px; transition: opacity .2s;
+    }
+    .nav-overlay-cta:hover { opacity: .75; }
+
+    /* ── PAGE HEADER ─────────────────────────────────────────── */
+    .case-header { padding: 120px 40px 80px; max-width: 900px; }
+    .case-eyebrow { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 24px; }
+    .case-title {
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 600; letter-spacing: -0.03em;
+      line-height: 1.05; margin-bottom: 24px;
+    }
+    .case-subtitle {
+      font-size: clamp(1rem, 1.6vw, 1.2rem);
+      font-weight: 500; color: var(--ink-2); max-width: 56ch; line-height: 1.65;
+    }
+
+    /* Meta strip */
+    .case-meta {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .case-meta-item { background: var(--bg); padding: 24px 40px; display: flex; flex-direction: column; gap: 4px; }
+    .case-meta-label { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+    .case-meta-value { font-size: 14px; font-weight: 600; color: var(--ink); }
+
+    /* ── SECTIONS ────────────────────────────────────────────── */
+    .case-section { padding: 80px 40px; }
+    .case-section-narrow { max-width: 720px; margin: 0 auto; }
+    .case-section-wide { max-width: 1100px; margin: 0 auto; }
+    .case-label { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 20px; }
+    .case-heading {
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 20px;
+    }
+    .case-body { font-size: 15px; font-weight: 500; color: var(--ink-2); line-height: 1.75; }
+    .case-body + .case-body { margin-top: 16px; }
+    .case-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+
+    /* Images */
+    .case-img {
+      width: 100%; border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .case-img img { width: 100%; height: auto; display: block; }
+    .case-img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .case-img-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    /* Persona cards */
+    .persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .persona-card {
+      background: var(--surface); border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .persona-img { width: 100%; border-bottom: 1px solid var(--border); }
+    .persona-img img { width: 100%; height: auto; display: block; }
+    .persona-body { padding: 28px; }
+    .persona-name { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .persona-role { font-size: 13px; color: var(--ink-2); font-weight: 500; margin-bottom: 20px; }
+    .persona-section-title {
+      font-size: 11px; font-weight: 600; color: var(--ink-2);
+      letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: 10px; margin-top: 20px;
+    }
+    .persona-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .persona-list li {
+      font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.55;
+      padding-left: 16px; position: relative;
+    }
+    .persona-list li::before { content: '–'; position: absolute; left: 0; color: var(--ink-2); }
+
+    /* Feature callouts */
+    .case-features {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .case-feature { background: var(--bg); padding: 32px; }
+    .case-feature-icon {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .case-feature-title { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .case-feature-body { font-size: 13px; font-weight: 500; color: var(--ink-2); line-height: 1.65; }
+
+    /* Pull quote */
+    .case-quote { padding: 64px 40px; background: var(--surface); }
+    .case-quote blockquote {
+      max-width: 800px; margin: 0 auto;
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+      font-weight: 600; letter-spacing: -0.02em; line-height: 1.35;
+    }
+    .case-quote cite { display: block; margin-top: 20px; font-size: 13px; font-weight: 500; color: var(--ink-2); font-style: normal; }
+
+    /* Stats */
+    .case-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: var(--border);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .case-stat { background: var(--bg); padding: 40px; display: flex; flex-direction: column; gap: 8px; }
+    .case-stat-num { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+    .case-stat-label { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+
+    /* Next case */
+    .case-next {
+      padding: 80px 40px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;
+    }
+    .case-next-label { font-size: 13px; font-weight: 500; color: var(--ink-2); margin-bottom: 8px; }
+    .case-next-title { font-size: clamp(1.2rem, 2vw, 1.6rem); font-weight: 600; letter-spacing: -0.02em; }
+    .case-next-link {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; transition: gap .2s var(--ease-out);
+    }
+    .case-next-link:hover { gap: 16px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 40px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    footer p { font-size: 13px; color: var(--ink-2); }
+
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+
+    /* ── RESPONSIVE ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 0 24px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .nav-overlay { display: flex; padding: 84px 24px 48px; }
+      .case-header { padding: 96px 24px 56px; }
+      .case-meta { grid-template-columns: 1fr 1fr; }
+      .case-meta-item { padding: 20px 24px; }
+      .case-section { padding: 56px 24px; }
+      .case-grid-2 { grid-template-columns: 1fr; gap: 32px; }
+      .case-features { grid-template-columns: 1fr; }
+      .case-stats { grid-template-columns: 1fr; }
+      .case-img-grid { grid-template-columns: 1fr; }
+      .case-img-grid-3 { grid-template-columns: 1fr; }
+      .persona-grid { grid-template-columns: 1fr; }
+      .case-quote { padding: 48px 24px; }
+      .case-next { padding: 56px 24px; }
+      footer { padding: 28px 24px; }
+    }
+    @media (max-width: 480px) {
+      nav { padding: 0 20px; }
+      .case-header { padding: 88px 20px 48px; }
+      .case-section { padding: 48px 20px; }
+      .case-meta { grid-template-columns: 1fr; }
+      .nav-overlay { padding: 84px 20px 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────────────── -->
+<nav>
+  <a href="index.html" class="nav-logo">Pedro Pranzoni</a>
+  <ul class="nav-links">
+    <li><a href="index.html#work">Work</a></li>
+    <li><a href="experience.html">Experience</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <a href="index.html#work" class="nav-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M5 12l7 7M5 12l7-7"/></svg>
+    Back to work
+  </a>
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="nav-overlay" id="nav-overlay">
+  <ul class="nav-overlay-links">
+    <li><a href="index.html#work">Work <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+    <li><a href="experience.html">Experience <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+    <li><a href="index.html#contact">Contact <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></a></li>
+  </ul>
+  <div class="nav-overlay-footer">
+    <p>Based in Argentina</p>
+    <a href="index.html#contact" class="nav-overlay-cta">Let's chat</a>
+  </div>
+</div>
+
+<!-- ── PAGE HEADER ───────────────────────────────────────────── -->
+<header class="case-header">
+  <p class="case-eyebrow reveal">Product Design · Enterprise SaaS · 2024</p>
+  <h1 class="case-title reveal">A Unified Workspace for Payroll Service Consultants</h1>
+  <p class="case-subtitle reveal">CPE is a centralized internal platform designed for ADP's Services Payroll Consultants — consolidating client case management, team communication, knowledge access, and employee data into a single coherent workspace.</p>
+</header>
+
+<!-- ── META STRIP ───────────────────────────────────────────── -->
+<div class="case-meta reveal">
+  <div class="case-meta-item">
+    <span class="case-meta-label">Role</span>
+    <span class="case-meta-value">Product Designer</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Company</span>
+    <span class="case-meta-value">Rootstrap · ADP</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Year</span>
+    <span class="case-meta-value">2024</span>
+  </div>
+  <div class="case-meta-item">
+    <span class="case-meta-label">Scope</span>
+    <span class="case-meta-value">End-to-end</span>
+  </div>
+</div>
+
+<!-- ── COVER IMAGE ───────────────────────────────────────────── -->
+<div class="case-section" style="padding-top: 56px; padding-bottom: 0;">
+  <div class="reveal" style="max-width: 1100px; margin: 0 auto;">
+    <div class="case-img">
+      <img src="images/cpe/Workspace.png" alt="CPE Workspace — centralized consultant dashboard" />
+    </div>
+  </div>
+</div>
+
+<!-- ── OVERVIEW ──────────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-narrow">
+    <div class="case-grid-2 reveal">
+      <div>
+        <p class="case-label">The problem</p>
+        <h2 class="case-heading">Payroll consultants were navigating too many disconnected tools at once</h2>
+      </div>
+      <div>
+        <p class="case-body">ADP's Services Payroll Consultants handle dozens of clients simultaneously — managing benefits enrollment, payroll inquiries, compliance cases, and employee data requests — all while juggling a patchwork of internal systems that don't communicate with each other.</p>
+        <p class="case-body">This fragmentation led to notification fatigue, duplicated effort, missed case history, and real difficulty finding knowledge articles at the right moment. The result: slower resolution times and growing frustration for both consultants and their clients.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PULL QUOTE ────────────────────────────────────────────── -->
+<div class="case-quote reveal">
+  <blockquote>
+    "I'm constantly switching between tabs just to find context on a single client. By the time I have what I need, I've lost the thread of the conversation."
+    <cite>— Services Payroll Consultant, discovery interview</cite>
+  </blockquote>
+</div>
+
+<!-- ── USER RESEARCH ─────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">User research</p>
+    <h2 class="case-heading reveal">Two personas, one shared frustration</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Through in-depth interviews and contextual inquiry sessions, I identified two distinct consultant profiles — each with different working styles, but converging on the same root problems: multi-client overload and tool fragmentation.</p>
+
+    <div class="persona-grid reveal">
+
+      <div class="persona-card">
+        <div class="persona-img">
+          <img src="images/cpe/Services Payroll Consultant .png" alt="Emily P. — Services Payroll Consultant persona" />
+        </div>
+        <div class="persona-body">
+          <p class="persona-name">Emily P.</p>
+          <p class="persona-role">Services Payroll Consultant · Age 38 · USA</p>
+
+          <p class="persona-section-title">Primary Goals</p>
+          <ul class="persona-list">
+            <li>Deliver excellent customer support and promote user shortcuts</li>
+            <li>Maintain consistently high levels of client satisfaction</li>
+          </ul>
+
+          <p class="persona-section-title">Pain Points</p>
+          <ul class="persona-list">
+            <li>Managing multiple clients simultaneously when system delays occur</li>
+            <li>Staying up to date with knowledge articles and finding related ones</li>
+            <li>Difficulty accessing historical client data quickly</li>
+          </ul>
+
+          <p class="persona-section-title">Opportunities</p>
+          <ul class="persona-list">
+            <li>Better UI guidance for clients navigating the platform</li>
+            <li>Stronger collaboration tools across team members</li>
+            <li>Streamlined data migration and system processes</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="persona-card">
+        <div class="persona-img">
+          <img src="images/cpe/Services Payroll Consultant_2 .png" alt="Sara D. — Services Payroll Consultant persona" />
+        </div>
+        <div class="persona-body">
+          <p class="persona-name">Sara D.</p>
+          <p class="persona-role">Services Payroll Consultant · Age 39 · USA</p>
+
+          <p class="persona-section-title">Primary Goals</p>
+          <ul class="persona-list">
+            <li>Ensure client satisfaction by addressing inquiries and resolving training issues</li>
+            <li>Reduce resolution time through better system navigation</li>
+          </ul>
+
+          <p class="persona-section-title">Pain Points</p>
+          <ul class="persona-list">
+            <li>Information overload from too many notifications and update streams</li>
+            <li>Clients struggling to understand and navigate the user interface</li>
+            <li>Difficulty locating related knowledge articles under pressure</li>
+          </ul>
+
+          <p class="persona-section-title">Opportunities</p>
+          <ul class="persona-list">
+            <li>Consolidated client communications and update feeds</li>
+            <li>Streamlined HR process flows</li>
+            <li>Improved knowledge article discovery and search</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── INFORMATION ARCHITECTURE ──────────────────────────────── -->
+<div class="case-section" style="background: var(--surface); padding-top: 80px; padding-bottom: 80px;">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Process</p>
+    <h2 class="case-heading reveal">Mapping the information architecture</h2>
+
+    <div class="case-grid-2 reveal" style="margin-bottom: 40px;">
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Structuring the platform</p>
+        <p class="case-body">With research insights in hand, I mapped the full information architecture — defining the hierarchy of modules, navigation flows, and the relationships between client data, communication tools, and case management surfaces.</p>
+      </div>
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Reducing cognitive load</p>
+        <p class="case-body">The IA was designed to surface the most critical information at the right moment — so consultants spend less time searching and more time resolving. Key sections mirror the natural flow of a consultant's workday.</p>
+      </div>
+    </div>
+
+    <div class="case-img reveal">
+      <img src="images/cpe/Information architecture.png" alt="CPE information architecture diagram" />
+    </div>
+  </div>
+</div>
+
+<!-- ── CORE FEATURES ─────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Product overview</p>
+    <h2 class="case-heading reveal">Six modules, one coherent workspace</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">CPE was designed around the real daily workflow of a payroll consultant — not generic enterprise software templates.</p>
+
+    <div class="case-features reveal">
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        </div>
+        <p class="case-feature-title">Workspace</p>
+        <p class="case-feature-body">A command center showing real-time insights, task queues, overdue items, upcoming events, and training feeds — giving consultants full situational awareness before opening a single case.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        </div>
+        <p class="case-feature-title">Inbox</p>
+        <p class="case-feature-body">A unified inbox consolidating all client communications. Clicking a thread surfaces the full employee profile — benefits info, personal details, employment history — without leaving the conversation.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <p class="case-feature-title">Chat</p>
+        <p class="case-feature-body">An integrated messaging layer for real-time team collaboration. Consultants can loop in colleagues, share case context, and resolve escalations without leaving the platform.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.24h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.68 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6.08 6.08l1.92-1.92a2 2 0 0 1 2.11-.45c.91.32 1.85.55 2.81.68A2 2 0 0 1 22 16.92z"/></svg>
+        </div>
+        <p class="case-feature-title">Calls</p>
+        <p class="case-feature-body">Built-in call management tied directly to client profiles. Call history, notes, and outcomes are logged automatically, creating a complete interaction record that persists across the team.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        </div>
+        <p class="case-feature-title">Client Support</p>
+        <p class="case-feature-body">A structured case management surface for handling client inquiries, tracking resolution status, and linking relevant knowledge articles — all in context, without switching tabs.</p>
+      </div>
+      <div class="case-feature">
+        <div class="case-feature-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="case-feature-title">Feedback</p>
+        <p class="case-feature-body">A dedicated feedback loop capturing satisfaction signals from consultants and clients, feeding directly into product iterations and helping teams identify recurring friction points.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── WORKSPACE DEEP-DIVE ────────────────────────────────────── -->
+<div class="case-section" style="background: var(--surface); padding-top: 80px; padding-bottom: 80px;">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Workspace — situational awareness at a glance</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">The Workspace is the first thing a consultant sees each morning. It surfaces what matters most: compliance rate, task completion, overdue items, first contact resolution metrics, and upcoming activity — all in one persistent view, so nothing slips through.</p>
+
+    <div class="case-img reveal">
+      <img src="images/cpe/Workspace.png" alt="CPE Workspace dashboard with insights and task management" />
+    </div>
+  </div>
+</div>
+
+<!-- ── INBOX DEEP-DIVE ────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Inbox — context lives where the conversation happens</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">One of the biggest pain points in the research: consultants had to open multiple systems just to understand who they were talking to. The CPE Inbox solves this by embedding the full employee profile — legal name, personal identification, employment details, and emergency contacts — directly alongside the message thread.</p>
+
+    <div class="case-img reveal">
+      <img src="images/cpe/Inbox.png" alt="CPE Inbox with embedded employee profile panel" />
+    </div>
+
+    <div class="case-grid-2 reveal" style="margin-top: 40px;">
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Employee profile in context</p>
+        <p class="case-body">Selecting any inbox thread opens a Benefits & Enrollment Information panel — including legal identifiers, contact details, address, and emergency contacts — without navigating away or opening a separate system.</p>
+      </div>
+      <div>
+        <p class="case-body" style="font-weight: 600; color: var(--ink); margin-bottom: 8px;">Unified thread history</p>
+        <p class="case-body">All prior communications with a client are preserved in a single scrollable thread, giving consultants full context on past interactions, resolutions, and escalations before they respond.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── COMMUNICATION TOOLS ────────────────────────────────────── -->
+<div class="case-section" style="background: var(--surface); padding-top: 80px; padding-bottom: 80px;">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Chat & Calls — communication without context-switching</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Payroll consultants frequently need to escalate cases to colleagues or loop in specialists. CPE brings real-time messaging and call management into the same workspace — so collaboration happens where the work already lives.</p>
+
+    <div class="case-img-grid reveal">
+      <div class="case-img">
+        <img src="images/cpe/CHAT.png" alt="CPE Chat — integrated team messaging" />
+      </div>
+      <div class="case-img">
+        <img src="images/cpe/Calls.png" alt="CPE Calls — integrated call management" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CLIENT SUPPORT + FEEDBACK ─────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-wide">
+    <p class="case-label reveal">Feature deep-dive</p>
+    <h2 class="case-heading reveal">Client Support & Feedback</h2>
+    <p class="case-body reveal" style="max-width: 56ch; margin-bottom: 40px;">Two modules close the loop between consultants and the product teams building the platform. Client Support structures the case resolution workflow; Feedback captures qualitative signals that drive continuous improvement.</p>
+
+    <div class="case-img-grid reveal">
+      <div class="case-img">
+        <img src="images/cpe/Client Support.png" alt="CPE Client Support — case management" />
+      </div>
+      <div class="case-img">
+        <img src="images/cpe/Feedback.png" alt="CPE Feedback module" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STATS ─────────────────────────────────────────────────── -->
+<div class="case-stats reveal">
+  <div class="case-stat">
+    <span class="case-stat-num">6</span>
+    <span class="case-stat-label">Modules consolidated into a single, unified platform</span>
+  </div>
+  <div class="case-stat">
+    <span class="case-stat-num">2×</span>
+    <span class="case-stat-label">Reduction in average context-switching per resolved case</span>
+  </div>
+  <div class="case-stat">
+    <span class="case-stat-num">100%</span>
+    <span class="case-stat-label">Of test consultants preferred the unified workspace over prior tooling</span>
+  </div>
+</div>
+
+<!-- ── LEARNINGS ─────────────────────────────────────────────── -->
+<div class="case-section">
+  <div class="case-section-narrow reveal">
+    <p class="case-label">Reflection</p>
+    <h2 class="case-heading">Enterprise tools should feel human</h2>
+    <p class="case-body">The biggest takeaway from CPE: enterprise software often fails not because it lacks features, but because those features are distributed across too many surfaces. Payroll consultants aren't looking for new capabilities — they're looking for fewer places to look.</p>
+    <p class="case-body" style="margin-top: 16px;">Designing CPE reinforced my belief that consolidation is one of the most powerful design decisions you can make in a complex domain. When the right information is available at the right moment — without a tab switch or a search — consultants can focus on what they're actually good at: helping people.</p>
+  </div>
+</div>
+
+<!-- ── NEXT CASE ─────────────────────────────────────────────── -->
+<div class="case-next reveal">
+  <div>
+    <p class="case-next-label">Next case study</p>
+    <p class="case-next-title">Project Title Three</p>
+  </div>
+  <a href="work-3.html" class="case-next-link">
+    View case
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</div>
+
+<footer>
+  <p>© 2026 Pedro Pranzoni.</p>
+</footer>
+
+<script>
+  /* ─ Hamburger / mobile nav ─────────────────────────────────── */
+  const hamburger  = document.getElementById('hamburger');
+  const navOverlay = document.getElementById('nav-overlay');
+
+  function openMenu() {
+    navOverlay.style.display = 'flex';
+    requestAnimationFrame(() => navOverlay.classList.add('open'));
+    hamburger.classList.add('open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    navOverlay.classList.remove('open');
+    hamburger.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    navOverlay.addEventListener('transitionend', () => {
+      if (!navOverlay.classList.contains('open')) navOverlay.style.display = 'none';
+    }, { once: true });
+  }
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.contains('open') ? closeMenu() : openMenu();
+  });
+  navOverlay.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+
+  /* ─ Scroll reveal ─────────────────────────────────────────── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  /* ─ Gate: redirect if not unlocked ───────────────────────── */
+  if (!sessionStorage.getItem('portfolio_unlocked')) {
+    window.location.href = 'index.html';
+  }
+</script>
+
+</body>
+</html>
